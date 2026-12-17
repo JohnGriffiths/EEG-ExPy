@@ -74,6 +74,9 @@ xid_devices = [
    "nirsport2"
 ]
 
+# Length of a Cedrus XID marker pulse, in ms. UNTESTED ON HARDWARE (see _init_xid).
+XID_PULSE_MS = 20
+
 class EEG:
     device_name: str
     stream_started: bool = False
@@ -740,7 +743,11 @@ class EEG:
                                     # (otherwise, don't open; assuming an xid attribute will be
                                     #  manually added later)
 
-            xid.set_pulse_duration(1000) # [ is this needed / optimal in all cases ? ]
+            # UNTESTED ON HARDWARE - check on a connected Cedrus device before use.
+            # Was 1000 ms. A pulse has to be over before the next marker is sent,
+            # or the two run together; markers can be well under a second apart
+            # (a response after a stimulus, or the ERP CORE MMN tones).
+            xid.set_pulse_duration(XID_PULSE_MS)
             
             print("\nOpened XID Device #%s:\n%s" %(self.xid_num, xid))
             
@@ -749,8 +756,14 @@ class EEG:
 
     def _xid_push_sample(self, marker):
    
-        if not (0 <= marker <= 255):  raise ValueError("marker code must be 045255")
-        self.xid.activate_line(lines=[marker])
+        # UNTESTED ON HARDWARE - check on a connected Cedrus device before use.
+        # Was activate_line(lines=[marker]), which raises output line number
+        # `marker` (a device has at most 16 lines) rather than sending the
+        # value. The bitmask puts the marker on lines 1-8 as a binary number.
+        # To check: the recording device reads the 8 lines as one value, and
+        # it registers a pulse of XID_PULSE_MS.
+        if not (0 <= marker <= 255):  raise ValueError("marker code must be 0-255")
+        self.xid.activate_line(bitmask=int(marker))
 
 
 

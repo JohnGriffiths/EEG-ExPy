@@ -21,6 +21,8 @@ def get_experiments():
     from eegnb.experiments.auditory_oddball import diaconescu
     from eegnb.experiments.auditory_ssaep import ssaep, ssaep_onefreq
 
+    from eegnb.experiments.erp_core import ERP_CORE_EXPERIMENTS
+
     # New Experiment Class structure has a different initilization, to be noted
     return {
         "visual-N170": VisualN170,
@@ -32,6 +34,7 @@ def get_experiments():
         "auditory-SSAEP onefreq": ssaep_onefreq,
         "auditory-oddball orig": AuditoryOddball,
         "auditory-oddball diaconescu": diaconescu,
+        **ERP_CORE_EXPERIMENTS,
     }
 
 

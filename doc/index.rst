@@ -21,6 +21,7 @@
    experiments/vssvep
    experiments/cueing
    experiments/gonogo
+   experiments/erp_core
    experiments/all_examples
 
 
