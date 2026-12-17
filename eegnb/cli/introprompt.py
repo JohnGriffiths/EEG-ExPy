@@ -1,5 +1,5 @@
 import os 
-from typing import Tuple
+from typing import Optional, Tuple
 from pathlib import Path
 
 from eegnb import generate_save_fn, DATA_DIR
@@ -129,7 +129,7 @@ def site_prompt(experiment:str) -> str:
     return site
 
 
-def intro_prompt() -> Tuple[EEG, str, int, str]:
+def intro_prompt() -> Tuple[EEG, str, Optional[int], str]:
     """This function handles the user prompts for inputting information about the session they wish to record."""
     print("Welcome to NeurotechX EEG Notebooks\n")
 
@@ -140,8 +140,13 @@ def intro_prompt() -> Tuple[EEG, str, int, str]:
     exp_selection = exp_prompt()
 
     # record duration
-    print("Now, enter the duration of the recording (in seconds). \n")
-    duration = int(input("Enter duration: "))
+    duration: Optional[int]
+    if exp_selection.startswith("erpcore-"):
+        # The ERP CORE tasks run through a fixed list of trials.
+        duration = None
+    else:
+        print("Now, enter the duration of the recording (in seconds). \n")
+        duration = int(input("Enter duration: "))
 
     # Subject ID specification
     print("\nNext, enter the ID# of the subject you are recording data from. \n")
